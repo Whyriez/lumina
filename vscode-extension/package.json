@@ -1,0 +1,205 @@
+{
+  "name": "lumina-agent",
+  "displayName": "Lumina Agent",
+  "description": "Lumina — sleek VS Code AI Chat & Coding Agent powered by 9Router or any OpenAI-compatible API",
+  "version": "0.3.0",
+  "publisher": "lumina",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "AI",
+    "Chat",
+    "Programming Languages"
+  ],
+  "main": "./dist/extension.js",
+  "scripts": {
+    "build": "node build.mjs",
+    "watch": "node build.mjs --watch",
+    "package": "npx @vscode/vsce package --allow-missing-repository"
+  },
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "lumina",
+          "title": "Lumina",
+          "icon": "media/lumina-icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "lumina": [
+        {
+          "type": "webview",
+          "id": "lumina.chatView",
+          "name": "Lumina"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "lumina.openChat",
+        "title": "Lumina: Open Chat & Agent"
+      },
+      {
+        "command": "lumina.newChat",
+        "title": "Lumina: New Chat"
+      },
+      {
+        "command": "lumina.addSelectionToChat",
+        "title": "Lumina: Add Selection to Chat"
+      },
+      {
+        "command": "lumina.explainSelection",
+        "title": "Lumina: Explain Selection"
+      },
+      {
+        "command": "lumina.fixSelection",
+        "title": "Lumina: Fix / Refactor Selection"
+      },
+      {
+        "command": "lumina.manageMcp",
+        "title": "Lumina: Manage MCP Servers"
+      }
+    ],
+    "menus": {
+      "editor/context": [
+        {
+          "command": "lumina.addSelectionToChat",
+          "when": "editorHasSelection",
+          "group": "lumina@1"
+        },
+        {
+          "command": "lumina.explainSelection",
+          "when": "editorHasSelection",
+          "group": "lumina@2"
+        },
+        {
+          "command": "lumina.fixSelection",
+          "when": "editorHasSelection",
+          "group": "lumina@3"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Lumina Agent",
+      "properties": {
+        "lumina.baseUrl": {
+          "type": "string",
+          "default": "http://localhost:20128/v1",
+          "description": "OpenAI-compatible API Base URL (e.g., 9Router endpoint)"
+        },
+        "lumina.apiKey": {
+          "type": "string",
+          "default": "9router",
+          "description": "API Key sent as Bearer token (optional if server does not enforce it)"
+        },
+        "lumina.defaultModel": {
+          "type": "string",
+          "default": "",
+          "description": "Default model or combo ID to select on startup"
+        },
+        "lumina.mode": {
+          "type": "string",
+          "enum": [
+            "agent",
+            "plan",
+            "chat"
+          ],
+          "default": "agent",
+          "description": "Default mode: agent (workspace + MCP tools), plan (read-only exploration & planning), or chat (conversation only)"
+        },
+        "lumina.approvalPolicy": {
+          "type": "string",
+          "enum": [
+            "strict",
+            "ask",
+            "auto-edits",
+            "full-auto",
+            "custom"
+          ],
+          "default": "ask",
+          "description": "Tool approval mode: strict (ask every tool), ask (auto-approve reads), auto-edits (auto-approve reads & edits), full-auto (auto-approve all tools & MCP), or custom"
+        },
+        "lumina.autoApprove": {
+          "type": "object",
+          "default": {
+            "reads": true,
+            "edits": false,
+            "deletes": false,
+            "commands": false,
+            "mcp": false
+          },
+          "properties": {
+            "reads": {
+              "type": "boolean",
+              "default": true,
+              "description": "Auto-approve read-only workspace tools (list_files, find_by_name, read_file, grep_search, get_diagnostics, git_status)"
+            },
+            "edits": {
+              "type": "boolean",
+              "default": false,
+              "description": "Auto-approve file edits and creations (edit_file, multi_edit_file, write_file)"
+            },
+            "deletes": {
+              "type": "boolean",
+              "default": false,
+              "description": "Auto-approve file deletions (delete_file)"
+            },
+            "commands": {
+              "type": "boolean",
+              "default": false,
+              "description": "Auto-approve terminal commands (run_command)"
+            },
+            "mcp": {
+              "type": "boolean",
+              "default": false,
+              "description": "Auto-approve connected MCP server tools"
+            }
+          },
+          "description": "Granular auto-approve permissions by tool category"
+        },
+        "lumina.autoApproveReads": {
+          "type": "boolean",
+          "default": true,
+          "description": "Legacy toggle for auto-approving read-only tools (synced with lumina.autoApprove.reads)"
+        },
+        "lumina.maxAgentSteps": {
+          "type": "number",
+          "default": 25,
+          "minimum": 1,
+          "maximum": 50,
+          "description": "Maximum tool-calling loop iterations per turn in Agent/Plan mode"
+        },
+        "lumina.temperature": {
+          "type": "number",
+          "default": 0.4,
+          "minimum": 0,
+          "maximum": 2,
+          "description": "Sampling temperature for model responses"
+        },
+        "lumina.systemPrompt": {
+          "type": "string",
+          "default": "",
+          "description": "Custom instructions appended to the system prompt"
+        },
+        "lumina.mcpServers": {
+          "type": "object",
+          "default": {},
+          "description": "MCP server configurations (stdio: { command, args, env } or http: { url, headers })"
+        }
+      }
+    }
+  },
+  "devDependencies": {
+    "dompurify": "^3.2.4",
+    "esbuild": "^0.25.1",
+    "highlight.js": "^11.11.1",
+    "lucide-react": "^0.475.0",
+    "marked": "^15.0.7",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  }
+}
