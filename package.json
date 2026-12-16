@@ -1,0 +1,25 @@
+{
+  "name": "lumina-chat",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Lumina — sleek local web chat client for OpenAI-compatible AI routers",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "start": "node server.mjs"
+  },
+  "dependencies": {
+    "dompurify": "^3.2.4",
+    "highlight.js": "^11.11.1",
+    "lucide-react": "^0.475.0",
+    "marked": "^15.0.7",
+    "motion": "^15.0.3",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.4",
+    "vite": "^6.2.0"
+  }
+}
